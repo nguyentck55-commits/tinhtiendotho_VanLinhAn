@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tính Tiền Đồ Thờ - Vạn Linh An</title>
+<style>
+:root{
+  --ivory:#F3EEE2;--celadon:#5E8B7E;--celadon-dark:#3D5C53;
+  --gold:#B8923D;--gold-light:#EFE0B0;--ink:#2B2A26;
+  --line:#D8CFB8;--paper:#FBF8F1;--red:#B5654A;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Inter','Helvetica Neue','Segoe UI',Arial,sans-serif;background:var(--ivory);color:var(--ink);min-height:100vh;}
+
+/* ── TOTAL FIXED TOP-RIGHT ── */
+.total-float{
+  position:fixed;top:0;right:0;z-index:200;
+  background:var(--celadon-dark);color:#fff;
+  padding:10px 20px 12px;border-radius:0 0 0 10px;
+  text-align:right;min-width:190px;box-shadow:0 2px 12px rgba(0,0,0,.18);
+}
+.total-float .tf-label{font-size:9px;letter-spacing:.14em;text-transform:uppercase;opacity:.75;margin-bottom:2px;}
+.total-float .tf-amount{font-size:24px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.1;}
+.total-float.gold-mode{background:var(--gold);color:#2B2A26;}
+
+/* ── LAYOUT ── */
+.wrap{max-width:920px;margin:0 auto;padding:18px 16px 90px;}
+
+/* ── HEADER ── */
+.brand-eyebrow{font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--celadon-dark);font-weight:700;margin-bottom:2px;}
+.app-title{font-size:30px;font-weight:900;color:var(--celadon-dark);text-transform:uppercase;letter-spacing:.04em;padding-right:200px;line-height:1.1;margin-bottom:10px;}
+.steps-sub{
+  display:flex;align-items:center;gap:7px;margin-bottom:14px;flex-wrap:wrap;
+}
+.step-pill{
+  background:var(--celadon-dark);color:#fff;
+  padding:4px 12px;border-radius:20px;font-size:11.5px;font-weight:600;white-space:nowrap;
+}
+.step-arrow{color:var(--celadon-dark);font-size:15px;font-weight:700;}
+
+/* ── CONTROLS ── */
+.controls{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:20px;align-items:flex-end;}
+.ctrl-group{background:var(--paper);border:1px solid var(--line);border-radius:4px;padding:8px 12px;}
+.ctrl-label{font-size:9px;text-transform:uppercase;letter-spacing:.12em;color:var(--celadon-dark);font-weight:700;margin-bottom:6px;}
+.seg{display:flex;border:1px solid var(--celadon-dark);border-radius:3px;overflow:hidden;}
+.seg button{
+  border:none;background:var(--paper);color:var(--ink);
+  font-size:12px;padding:5px 10px;cursor:pointer;
+  border-right:1px solid var(--celadon-dark);font-family:inherit;transition:.12s;
+}
+.seg button:last-child{border-right:none;}
+.seg button.active{background:var(--celadon-dark);color:#fff;font-weight:600;}
+.seg.gold button.active{background:var(--gold);color:#2B2A26;}
+.seg button:hover:not(.active){background:var(--gold-light);}
+
+/* ── SECTION ── */
+.sec-header{
+  background:var(--celadon-dark);color:#fff;
+  padding:8px 14px;font-size:12px;font-weight:700;
+  letter-spacing:.05em;text-transform:uppercase;
+  border-radius:4px 4px 0 0;margin-top:18px;
+}
+
+/* ── TABLE ── */
+.items-table{width:100%;border-collapse:collapse;background:var(--paper);border:1px solid var(--line);border-top:none;}
+.items-table th{
+  font-size:10px;text-transform:uppercase;letter-spacing:.07em;
+  color:var(--celadon-dark);padding:7px 10px;
+  border-bottom:2px solid var(--line);text-align:left;background:#f0ece0;
+}
+.items-table th.r,.items-table td.r{text-align:right;}
+.items-table td{padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:middle;font-size:14px;}
+.items-table tr:last-child td{border-bottom:none;}
+.items-table tr:hover td{background:rgba(239,224,176,.45);}
+tr.row-off td{opacity:.38;}
+
+/* ── BAT HUONG sub-type rows ── */
+tr.bh-sub-row td{background:rgba(94,139,126,.07);}
+tr.bh-sub-row:hover td{background:rgba(239,224,176,.55);}
+tr.bh-auto td{background:rgba(184,146,61,.06);}
+tr.bh-auto:hover td{background:rgba(239,224,176,.55);}
+
+/* ── PHI OPTIONS ── */
+.phi-opts{display:flex;gap:10px;flex-wrap:wrap;margin-top:5px;}
+.phi-opt{display:flex;align-items:center;gap:3px;cursor:pointer;font-size:11.5px;color:#5a5442;}
+.phi-opt input[type=radio]{accent-color:var(--celadon-dark);width:13px;height:13px;cursor:pointer;}
+.phi-opt span{white-space:nowrap;}
+
+/* ── QTY ── */
+.qty-wrap{display:flex;align-items:center;gap:4px;justify-content:flex-end;}
+.qty-btn{
+  width:24px;height:24px;border:1px solid var(--line);border-radius:3px;
+  background:var(--paper);cursor:pointer;font-size:15px;line-height:1;
+  display:flex;align-items:center;justify-content:center;
+  color:var(--celadon-dark);font-family:inherit;padding:0;
+}
+.qty-btn:hover{background:var(--gold-light);}
+.qty-num{width:28px;text-align:center;font-weight:700;font-size:14px;}
+
+/* ── CHECKBOX ── */
+.inc-cb{accent-color:var(--celadon-dark);width:15px;height:15px;cursor:pointer;}
+
+/* ── MONEY ── */
+.money{font-variant-numeric:tabular-nums;font-weight:700;}
+
+/* ── AUTO BADGE ── */
+.auto-badge{
+  display:inline-block;font-size:9px;background:var(--gold-light);
+  color:var(--gold);border:1px solid var(--gold);border-radius:10px;
+  padding:1px 6px;font-weight:700;letter-spacing:.05em;margin-left:6px;vertical-align:middle;
+}
+.note-small{font-size:11px;color:#8a8367;margin-top:3px;}
+
+/* ── ADD BTN ── */
+.add-btn{
+  font-family:inherit;background:none;border:1px dashed var(--celadon);
+  color:var(--celadon-dark);padding:7px 16px;border-radius:3px;
+  cursor:pointer;font-size:12px;margin-top:10px;
+}
+.add-btn:hover{background:var(--gold-light);}
+
+.bottom{text-align:center;font-size:11px;color:#8a8367;margin-top:28px;}
+</style>
+</head>
+<body>
+
+<div class="total-float" id="total-float">
+  <div class="tf-label">Tổng Tiền</div>
+  <div class="tf-amount" id="total-amt">0 ₫</div>
+</div>
+
+<div class="wrap">
+  <div class="brand-eyebrow">Vạn Linh An</div>
+  <div class="app-title">Tính Tiền Đồ Thờ</div>
+  <div class="steps-sub">
+    <span class="step-pill">Chọn Loại Men</span>
+    <span class="step-arrow">→</span>
+    <span class="step-pill">Chọn Loại Hàng</span>
+    <span class="step-arrow">→</span>
+    <span class="step-pill">Chọn Size Bàn Thờ</span>
+  </div>
+
+  <div class="controls">
+    <div class="ctrl-group">
+      <div class="ctrl-label">Loại Men</div>
+      <div class="seg" id="seg-men">
+        <button data-val="menran" class="active">Men Rạn</button>
+        <button data-val="hoangToc">Men Hoàng Tộc</button>
+      </div>
+    </div>
+    <div class="ctrl-group">
+      <div class="ctrl-label">Loại Hàng</div>
+      <div class="seg gold" id="seg-loai">
+        <button data-val="truyenthong" class="active">Truyền Thống</button>
+        <button data-val="vevang">Vẽ Vàng</button>
+      </div>
+    </div>
+    <div class="ctrl-group">
+      <div class="ctrl-label">Size Bàn Thờ</div>
+      <div class="seg" id="seg-size">
+        <button data-val="s197" class="active">1.97m</button>
+        <button data-val="s177">1.77m</button>
+        <button data-val="s157">1.57m</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bát hương -->
+  <div class="sec-header" id="bh-sec-title">Bát Hương · Men Rạn Truyền Thống</div>
+  <table class="items-table">
+    <thead><tr>
+      <th style="width:28px;"></th>
+      <th>Tên hàng</th><th>ĐVT</th>
+      <th class="r">Đơn giá</th>
+      <th class="r" style="width:100px;">Số lượng</th>
+      <th class="r">Thành tiền</th>
+    </tr></thead>
+    <tbody id="bh-body"></tbody>
+  </table>
+
+  <!-- Chân bát hương -->
+  <div class="sec-header" id="ch-sec-title">Chân Bát Hương · Men Rạn Truyền Thống <span class="auto-badge">AUTO</span></div>
+  <table class="items-table">
+    <thead><tr>
+      <th style="width:28px;"></th>
+      <th>Tên hàng</th><th>ĐVT</th>
+      <th class="r">Đơn giá</th>
+      <th class="r" style="width:100px;">Số lượng</th>
+      <th class="r">Thành tiền</th>
+    </tr></thead>
+    <tbody id="ch-body"></tbody>
+  </table>
+
+  <!-- Other items -->
+  <div class="sec-header">Phụ Kiện & Đồ Thờ Khác</div>
+  <table class="items-table">
+    <thead><tr>
+      <th style="width:28px;"></th>
+      <th>Tên hàng</th><th>ĐVT</th>
+      <th class="r">Đơn giá</th>
+      <th class="r" style="width:100px;">Số lượng</th>
+      <th class="r">Thành tiền</th>
+    </tr></thead>
+    <tbody id="ot-body"></tbody>
+  </table>
+  <button class="add-btn" id="add-other">+ Thêm mặt hàng</button>
+
+  <div class="bottom">Giá chưa bao gồm phí vận chuyển · Vạn Linh An</div>
+</div>
+
+<script>
+const SK = 'vla-v4';
+const PHI = [22,20,18,16,14];
+const ML = {menran:'Men Rạn', hoangToc:'Men Hoàng Tộc'};
+const LL = {truyenthong:'Truyền Thống', vevang:'Vẽ Vàng'};
+
+const BAT_P = {
+  menran:   {truyenthong:{22:1100000,20:924000,18:748000,16:616000,14:506000}, vevang:{22:1280000,20:1080000,18:870000,16:715000,14:590000}},
+  hoangToc: {truyenthong:{22:1160000,20:980000,18:792000,16:652000,14:536000}, vevang:{22:1340000,20:1150000,18:930000,16:765000,14:628000}}
+};
+const CHAN_P = {
+  menran:   {truyenthong:{22:462000,20:418000,18:330000,16:264000,14:198000}, vevang:{22:530000,20:480000,18:380000,16:305000,14:230000}},
+  hoangToc: {truyenthong:{22:486000,20:440000,18:350000,16:280000,14:210000}, vevang:{22:558000,20:505000,18:400000,16:320000,14:242000}}
+};
+
+const st = {men:'menran', loai:'truyenthong', size:'s197'};
+
+let bh = {
+  to:  {on:true, phi:22, qty:1},
+  nho: {on:true, phi:20, qty:1}
+};
+
+const DEF_OT = [
+  {name:"Nậm 1 bầu số 2 H21", unit:"Cái",
+   p:{menran:{truyenthong:330000,vevang:380000},hoangToc:{truyenthong:350000,vevang:402000}},
+   s:{s197:{on:true,qty:1},s177:{on:true,qty:1},s157:{on:false,qty:0}}, rt:{on:true,qty:1}},
+  {name:"Kỷ ngai B5", unit:"Bộ",
+   p:{menran:{truyenthong:440000,vevang:505000},hoangToc:{truyenthong:465000,vevang:534000}},
+   s:{s197:{on:true,qty:1},s177:{on:true,qty:1},s157:{on:false,qty:0}}, rt:{on:true,qty:1}},
+  {name:"Mâm bồng số 4 phi 27", unit:"Cái",
+   p:{menran:{truyenthong:704000,vevang:810000},hoangToc:{truyenthong:744000,vevang:855000}},
+   s:{s197:{on:true,qty:2},s177:{on:true,qty:2},s157:{on:true,qty:1}}, rt:{on:true,qty:2}},
+  {name:"Lọ lộc bình H52 sen rồng", unit:"Đôi",
+   p:{menran:{truyenthong:3872000,vevang:4450000},hoangToc:{truyenthong:4080000,vevang:4690000}},
+   s:{s197:{on:true,qty:1},s177:{on:true,qty:1},s157:{on:false,qty:0}}, rt:{on:true,qty:1}},
+  {name:"Lọ lộc bình H26 công đào", unit:"Đôi",
+   p:{menran:{truyenthong:1518000,vevang:1745000},hoangToc:{truyenthong:1600000,vevang:1840000}},
+   s:{s197:{on:true,qty:1},s177:{on:true,qty:1},s157:{on:true,qty:1}}, rt:{on:true,qty:1}},
+  {name:"Đèn dầu váy số 1", unit:"Cái",
+   p:{menran:{truyenthong:430000,vevang:495000},hoangToc:{truyenthong:455000,vevang:523000}},
+   s:{s197:{on:true,qty:1},s177:{on:true,qty:1},s157:{on:true,qty:1}}, rt:{on:true,qty:1}},
+  {name:"Bát cúng sen", unit:"Cái",
+   p:{menran:{truyenthong:88000,vevang:102000},hoangToc:{truyenthong:93000,vevang:107000}},
+   s:{s197:{on:true,qty:6},s177:{on:true,qty:4},s157:{on:true,qty:2}}, rt:{on:true,qty:6}},
+  {name:"Bát sâm số 2", unit:"Cái",
+   p:{menran:{truyenthong:242000,vevang:280000},hoangToc:{truyenthong:256000,vevang:295000}},
+   s:{s197:{on:true,qty:1},s177:{on:true,qty:1},s157:{on:false,qty:0}}, rt:{on:true,qty:1}},
+  {name:"Ống hương số 1 H25", unit:"Cái",
+   p:{menran:{truyenthong:484000,vevang:556000},hoangToc:{truyenthong:511000,vevang:587000}},
+   s:{s197:{on:true,qty:1},s177:{on:false,qty:0},s157:{on:false,qty:0}}, rt:{on:true,qty:1}},
+  {name:"Chóe cúng S1 H17", unit:"Cái",
+   p:{menran:{truyenthong:330000,vevang:380000},hoangToc:{truyenthong:350000,vevang:402000}},
+   s:{s197:{on:true,qty:3},s177:{on:true,qty:2},s157:{on:true,qty:1}}, rt:{on:true,qty:3}},
+  {name:"Chân nến S1", unit:"Cái",
+   p:{menran:{truyenthong:176000,vevang:202000},hoangToc:{truyenthong:186000,vevang:214000}},
+   s:{s197:{on:true,qty:1},s177:{on:true,qty:1},s157:{on:true,qty:1}}, rt:{on:true,qty:1}},
+];
+let ot = JSON.parse(JSON.stringify(DEF_OT));
+
+async function load(){
+  try{
+    const r = await window.storage.get(SK,false);
+    if(r&&r.value){ const d=JSON.parse(r.value); if(d.bh) bh=d.bh; if(d.ot) ot=d.ot; }
+  }catch(e){}
+  render();
+}
+async function save(){
+  try{ await window.storage.set(SK,JSON.stringify({bh,ot}),false); }catch(e){}
+}
+
+function fmt(n){ return Math.round(n).toLocaleString('vi-VN')+' ₫'; }
+
+// Segment controls
+function seg(id, key){
+  const el = document.getElementById(id);
+  el.addEventListener('click', e=>{
+    const b = e.target.closest('button'); if(!b) return;
+    [...el.children].forEach(x=>x.classList.remove('active'));
+    b.classList.add('active');
+    st[key] = b.dataset.val;
+    if(key==='size') applySize();
+    render();
+  });
+}
+seg('seg-men','men'); seg('seg-loai','loai'); seg('seg-size','size');
+
+function applySize(){
+  ot.forEach(item=>{ const sd=item.s[st.size]; item.rt={on:sd.on,qty:sd.qty}; });
+}
+
+function makePhi(type, selPhi, inputName){
+  return PHI.map(p=>`
+    <label class="phi-opt">
+      <input type="radio" name="${inputName}" value="${p}" data-bh="${type}" data-act="phi" ${selPhi===p?'checked':''}>
+      <span>Phi ${p}</span>
+    </label>`).join('');
+}
+
+function renderBH(){
+  const body = document.getElementById('bh-body');
+  body.innerHTML='';
+  document.getElementById('bh-sec-title').textContent = `Bát Hương · ${ML[st.men]} ${LL[st.loai]}`;
+  let tot=0;
+  ['to','nho'].forEach(type=>{
+    const sel = bh[type];
+    const label = type==='to'?'Bát hương to':'Bát hương nhỏ';
+    const price = sel.phi ? BAT_P[st.men][st.loai][sel.phi] : 0;
+    const line = sel.on&&sel.phi ? price*sel.qty : 0;
+    if(sel.on&&sel.phi) tot+=line;
+    const tr=document.createElement('tr');
+    tr.className='bh-sub-row'+(sel.on?'':' row-off');
+    tr.innerHTML=`
+      <td><input type="checkbox" class="inc-cb" data-bh="${type}" data-act="on" ${sel.on?'checked':''}></td>
+      <td>
+        <div style="font-weight:600;">${label}</div>
+        <div class="phi-opts">${makePhi(type, sel.phi, 'bh-phi-'+type)}</div>
+      </td>
+      <td>Cái</td>
+      <td class="r money">${sel.phi?fmt(price):'—'}</td>
+      <td class="r">
+        <div class="qty-wrap">
+          <button class="qty-btn" data-bh="${type}" data-act="dec">−</button>
+          <span class="qty-num">${sel.qty}</span>
+          <button class="qty-btn" data-bh="${type}" data-act="inc">+</button>
+        </div>
+      </td>
+      <td class="r money">${sel.on&&sel.phi?fmt(line):'—'}</td>
+    `;
+    body.appendChild(tr);
+  });
+  return tot;
+}
+
+function renderCH(){
+  const body=document.getElementById('ch-body');
+  body.innerHTML='';
+  document.getElementById('ch-sec-title').innerHTML=`Chân Bát Hương · ${ML[st.men]} ${LL[st.loai]} <span class="auto-badge">AUTO</span>`;
+  let tot=0;
+  ['to','nho'].forEach(type=>{
+    const src=bh[type];
+    const label=type==='to'?'Chân bát hương to':'Chân bát hương nhỏ';
+    const price=src.phi?CHAN_P[st.men][st.loai][src.phi]:0;
+    const line=src.on&&src.phi?price*src.qty:0;
+    if(src.on&&src.phi) tot+=line;
+    const tr=document.createElement('tr');
+    tr.className='bh-auto'+(src.on?'':' row-off');
+    tr.innerHTML=`
+      <td><input type="checkbox" class="inc-cb" disabled ${src.on?'checked':''}></td>
+      <td>
+        <div style="font-weight:600;">${label}</div>
+        <div class="note-small">
+          Auto theo Bát Hương ${type==='to'?'to':'nhỏ'} · ${src.phi?'Phi '+src.phi:'chưa chọn phi'}
+        </div>
+      </td>
+      <td>Cái</td>
+      <td class="r money">${src.phi?fmt(price):'—'}</td>
+      <td class="r"><span class="qty-num" style="display:block;text-align:right;font-weight:700;">${src.qty}</span></td>
+      <td class="r money">${src.on&&src.phi?fmt(line):'—'}</td>
+    `;
+    body.appendChild(tr);
+  });
+  return tot;
+}
+
+function renderOT(){
+  const body=document.getElementById('ot-body');
+  body.innerHTML='';
+  let tot=0;
+  ot.forEach((item,idx)=>{
+    const rt=item.rt;
+    const price=item.p[st.men][st.loai];
+    const line=rt.on?price*rt.qty:0;
+    if(rt.on) tot+=line;
+    const tr=document.createElement('tr');
+    if(!rt.on) tr.classList.add('row-off');
+    tr.innerHTML=`
+      <td><input type="checkbox" class="inc-cb" data-ot="${idx}" data-act="on" ${rt.on?'checked':''}></td>
+      <td>${item.name}</td>
+      <td>${item.unit}</td>
+      <td class="r money">${fmt(price)}</td>
+      <td class="r">
+        <div class="qty-wrap">
+          <button class="qty-btn" data-ot="${idx}" data-act="dec">−</button>
+          <span class="qty-num">${rt.qty}</span>
+          <button class="qty-btn" data-ot="${idx}" data-act="inc">+</button>
+        </div>
+      </td>
+      <td class="r money">${rt.on?fmt(line):'—'}</td>
+    `;
+    body.appendChild(tr);
+  });
+  return tot;
+}
+
+function render(){
+  const t1=renderBH(), t2=renderCH(), t3=renderOT();
+  document.getElementById('total-amt').textContent = fmt(t1+t2+t3);
+  document.getElementById('total-float').classList.toggle('gold-mode', st.loai==='vevang');
+}
+
+// BH events
+document.getElementById('bh-body').addEventListener('change', e=>{
+  const t=e.target;
+  if(t.dataset.act==='on') bh[t.dataset.bh].on=t.checked;
+  if(t.dataset.act==='phi') bh[t.dataset.bh].phi=parseInt(t.value);
+  save(); render();
+});
+document.getElementById('bh-body').addEventListener('click', e=>{
+  const b=e.target.closest('button'); if(!b||!b.dataset.bh) return;
+  const type=b.dataset.bh;
+  if(b.dataset.act==='inc') bh[type].qty=Math.min(10,bh[type].qty+1);
+  if(b.dataset.act==='dec') bh[type].qty=Math.max(0,bh[type].qty-1);
+  save(); render();
+});
+
+// OT events
+document.getElementById('ot-body').addEventListener('change', e=>{
+  const t=e.target;
+  if(t.dataset.act==='on') ot[+t.dataset.ot].rt.on=t.checked;
+  save(); render();
+});
+document.getElementById('ot-body').addEventListener('click', e=>{
+  const b=e.target.closest('button'); if(!b||b.dataset.ot===undefined) return;
+  const idx=+b.dataset.ot;
+  if(b.dataset.act==='inc') ot[idx].rt.qty=Math.min(20,ot[idx].rt.qty+1);
+  if(b.dataset.act==='dec') ot[idx].rt.qty=Math.max(0,ot[idx].rt.qty-1);
+  save(); render();
+});
+
+document.getElementById('add-other').addEventListener('click',()=>{
+  ot.push({name:'Mặt hàng mới',unit:'Cái',
+    p:{menran:{truyenthong:0,vevang:0},hoangToc:{truyenthong:0,vevang:0}},
+    s:{s197:{on:true,qty:1},s177:{on:true,qty:1},s157:{on:true,qty:1}},
+    rt:{on:true,qty:1}});
+  save(); render();
+});
+
+load();
+</script>
+</body>
+</html>
